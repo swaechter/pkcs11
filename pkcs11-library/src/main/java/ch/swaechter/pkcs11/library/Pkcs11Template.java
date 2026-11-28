@@ -218,7 +218,7 @@ public abstract class Pkcs11Template {
      */
     protected MemorySegment invokeExact(MethodHandle methodHandle, MemorySegment memorySegment) {
         try {
-            return (MemorySegment) methodHandle.invokeExact(memorySegment);
+            return (MemorySegment) methodHandle.invokeExact(memorySegment, 0L);
         } catch (Throwable throwable) {
             throw new RuntimeException(throwable.getMessage(), throwable);
         }
@@ -299,7 +299,7 @@ public abstract class Pkcs11Template {
     public String readFixedString(MemorySegment memorySegment, GroupLayout groupLayout, String name) {
         try {
             MethodHandle methodHandle = groupLayout.sliceHandle(MemoryLayout.PathElement.groupElement(name));
-            MemorySegment namedMemorySegment = (MemorySegment) methodHandle.invokeExact(memorySegment);
+            MemorySegment namedMemorySegment = (MemorySegment) methodHandle.invokeExact(memorySegment, 0L);
             byte[] namedData = namedMemorySegment.toArray(ValueLayout.JAVA_BYTE);
             return new String(namedData);
         } catch (Throwable throwable) {

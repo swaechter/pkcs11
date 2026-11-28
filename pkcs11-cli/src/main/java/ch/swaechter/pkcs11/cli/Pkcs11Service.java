@@ -43,7 +43,7 @@ public class Pkcs11Service implements AutoCloseable {
         List<Pkcs11Slot> pkcs11Slots = getSlots();
         Optional<Pkcs11Slot> optionalPkcs11SlotById = pkcs11Slots.stream().filter(pkcs11SlotElement -> pkcs11SlotElement.getSlotId() == slotId).findFirst();
         if (optionalPkcs11SlotById.isEmpty()) {
-            throw new Pkcs11Exception(STR."Unable to find a slot with ID \{slotId}");
+            throw new Pkcs11Exception("Unable to find a slot with ID %s".formatted(slotId));
         }
         return optionalPkcs11SlotById.get();
     }
@@ -94,7 +94,7 @@ public class Pkcs11Service implements AutoCloseable {
             // Change the PIN
             pkcs11Session.changePin(currentPin, newPin);
         } catch (IOException exception) {
-            throw new Pkcs11Exception(STR."Unable to login: \{exception.getMessage()}", exception);
+            throw new Pkcs11Exception("Unable to login: %s".formatted(exception.getMessage()), exception);
         }
     }
 
@@ -111,7 +111,7 @@ public class Pkcs11Service implements AutoCloseable {
             // Init the PIN
             pkcs11Session.initPin(newPin);
         } catch (IOException exception) {
-            throw new Pkcs11Exception(STR."Unable to unlock: \{exception.getMessage()}", exception);
+            throw new Pkcs11Exception("Unable to unlock: %s".formatted(exception.getMessage()), exception);
         }
     }
 
@@ -129,7 +129,7 @@ public class Pkcs11Service implements AutoCloseable {
 
             // Ensure there are at least three certificates
             if (objectHandles.size() < 3) {
-                throw new Pkcs11Exception(STR."At least 3 certificates are required for signing. Found: \{objectHandles.size()}");
+                throw new Pkcs11Exception("At least 3 certificates are required for signing. Found: %s".formatted(objectHandles.size()));
             }
 
             // Get the value of each certificate
@@ -150,14 +150,14 @@ public class Pkcs11Service implements AutoCloseable {
             // Return the certificates
             return certificates;
         } catch (IOException exception) {
-            throw new Pkcs11Exception(STR."Unable to list and parse certificates: \{exception.getMessage()}", exception);
+            throw new Pkcs11Exception("Unable to list and parse certificates: %s".formatted(exception.getMessage()), exception);
         }
     }
 
     public void signPdfFile(long slotId, String pin, File inputFile, File outputFile) throws Pkcs11Exception {
         // Check the input file
         if (!inputFile.isFile()) {
-            throw new Pkcs11Exception(STR."The input file \{inputFile.getAbsolutePath()} does not exist/is not a file.");
+            throw new Pkcs11Exception("The input file %s does not exist/is not a file.".formatted(inputFile.getAbsolutePath()));
         }
 
         // Get the slot and token
@@ -182,9 +182,10 @@ public class Pkcs11Service implements AutoCloseable {
             SignatureFieldAppearance signatureFieldAppearance = new SignatureFieldAppearance("signature1").setContent(signedAppearanceText);
 
             // Set the signature information
-            pdfSigner.setPageRect(new Rectangle(40, 650, 250, 100));
-            pdfSigner.setSignatureAppearance(signatureFieldAppearance);
-            pdfSigner.setPageNumber(1);
+            SignerProperties signerProperties = pdfSigner.getSignerProperties();
+            signerProperties.setPageRect(new Rectangle(40, 650, 250, 100));
+            signerProperties.setSignatureAppearance(signatureFieldAppearance);
+            signerProperties.setPageNumber(1);
 
             // Sign the document
             IExternalDigest digest = new BouncyCastleDigest();
@@ -193,14 +194,14 @@ public class Pkcs11Service implements AutoCloseable {
             // Logout
             pkcs11Session.logoutUser();
         } catch (Exception exception) {
-            throw new Pkcs11Exception(STR."Unable to sign PDF file \{exception.getMessage()}", exception);
+            throw new Pkcs11Exception("Unable to sign PDF file %s".formatted(exception.getMessage()), exception);
         }
     }
 
     public void verifyPdfFile(File file) throws Pkcs11Exception {
         // Check the file
         if (!file.isFile()) {
-            throw new Pkcs11Exception(STR."The file \{file.getAbsolutePath()} does not exist/is not a file.");
+            throw new Pkcs11Exception("The file %s does not exist/is not a file.".formatted(file.getAbsolutePath()));
         }
 
         // Verify the signed PDF document
@@ -219,14 +220,14 @@ public class Pkcs11Service implements AutoCloseable {
 
                 // Check the signature
                 if (!signatureUtil.signatureCoversWholeDocument(signatureName)) {
-                    throw new Pkcs11Exception(STR."Signature \{signatureName} does not cover the full document.");
+                    throw new Pkcs11Exception("Signature %s does not cover the full document.".formatted(signatureName));
                 }
                 if (!pdfPkcs7.verifySignatureIntegrityAndAuthenticity()) {
-                    throw new Pkcs11Exception(STR."Signature \{signatureName} is not valid.");
+                    throw new Pkcs11Exception("Signature %s is not valid.".formatted(signatureName));
                 }
             }
         } catch (Exception exception) {
-            throw new Pkcs11Exception(STR."Unable to verify PDF or verification failed: \{exception.getMessage()}", exception);
+            throw new Pkcs11Exception("Unable to verify PDF or verification failed: %s".formatted(exception.getMessage()), exception);
         }
     }
 
@@ -241,7 +242,7 @@ public class Pkcs11Service implements AutoCloseable {
             CertificateFactory certificateFactory = CertificateFactory.getInstance("X.509");
             return (X509Certificate) certificateFactory.generateCertificate(new BufferedInputStream(byteArrayInputStream));
         } catch (Exception ex) {
-            throw new Pkcs11Exception(STR."Unable to convert certificate: \{ex.getMessage()}", ex);
+            throw new Pkcs11Exception("Unable to convert certificate: %s".formatted(ex.getMessage()), ex);
         }
     }
 }

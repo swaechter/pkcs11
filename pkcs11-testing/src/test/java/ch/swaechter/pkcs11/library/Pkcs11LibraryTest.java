@@ -54,7 +54,7 @@ public class Pkcs11LibraryTest {
         assertEquals("SafeNet eToken PKCS#11          ", ckInfo.libraryDescription());
         CkVersion libraryVersion = ckInfo.libraryVersion();
         assertEquals(10, libraryVersion.major());
-        assertTrue(libraryVersion.minor() == 7 || libraryVersion.minor() == 8);
+        assertTrue(libraryVersion.minor() > 7);
     }
 
     @Test

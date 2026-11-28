@@ -38,7 +38,7 @@ public class WindowsPkcs11Library extends Pkcs11Library {
      */
     @Override
     public MemorySegment allocateLong(Arena arena, long value) {
-        return arena.allocate(JAVA_INT, (int) value);
+        return arena.allocateFrom(JAVA_INT, (int) value);
     }
 
     /**
@@ -46,7 +46,7 @@ public class WindowsPkcs11Library extends Pkcs11Library {
      */
     @Override
     public MemorySegment allocateLongArray(Arena arena, int size) {
-        return arena.allocateArray(JAVA_INT, size);
+        return arena.allocate(JAVA_INT, size);
     }
 
     /**
@@ -71,7 +71,7 @@ public class WindowsPkcs11Library extends Pkcs11Library {
     @Override
     public long readLong(MemorySegment memorySegment, GroupLayout groupLayout, String name) {
         VarHandle varHandle = groupLayout.varHandle(MemoryLayout.PathElement.groupElement(name));
-        return (int) varHandle.get(memorySegment);
+        return (int) varHandle.get(memorySegment, 0L);
     }
 
     /**
@@ -160,7 +160,7 @@ public class WindowsPkcs11Library extends Pkcs11Library {
     protected GroupLayout buildCkAttributeLayout() {
         return MemoryLayout.structLayout(
             JAVA_INT_UNALIGNED.withName("type"),
-            ADDRESS_UNALIGNED.withTargetLayout(MemoryLayout.sequenceLayout(JAVA_BYTE)).withName("pValue"),
+            ADDRESS_UNALIGNED.withName("pValue"),
             JAVA_INT_UNALIGNED.withName("valueLen")
         ).withName("CK_ATTRIBUTE");
     }
@@ -172,7 +172,7 @@ public class WindowsPkcs11Library extends Pkcs11Library {
     protected GroupLayout buildCkMechanismLayout() {
         return MemoryLayout.structLayout(
             JAVA_INT_UNALIGNED.withName("mechanism"),
-            ADDRESS_UNALIGNED.withTargetLayout(MemoryLayout.sequenceLayout(JAVA_BYTE)).withName("pParameter"),
+            ADDRESS_UNALIGNED.withName("pParameter"),
             JAVA_INT_UNALIGNED.withName("parameterLen")
         ).withName("CK_MECHANISM");
     }

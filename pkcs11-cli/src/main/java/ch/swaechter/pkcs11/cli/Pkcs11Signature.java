@@ -7,7 +7,7 @@ import ch.swaechter.pkcs11.library.headers.CkAttributeValue;
 import ch.swaechter.pkcs11.library.headers.CkMechanism;
 import ch.swaechter.pkcs11.library.headers.CkObjectClass;
 import ch.swaechter.pkcs11.library.objects.Pkcs11Session;
-import com.itextpdf.signatures.DigestAlgorithms;
+import com.itextpdf.kernel.crypto.DigestAlgorithms;
 import com.itextpdf.signatures.IExternalSignature;
 import com.itextpdf.signatures.ISignatureMechanismParams;
 
@@ -49,7 +49,7 @@ public class Pkcs11Signature implements IExternalSignature {
 
         // Ensure there is exactly one private key
         if (objectHandles.size() != 1) {
-            throw new Pkcs11Exception(STR."For signing, exactly 1 private key is required. Found: \{objectHandles.size()}");
+            throw new Pkcs11Exception("For signing, exactly 1 private key is required. Found: %s".formatted(objectHandles.size()));
         }
 
         // Return the object ID
@@ -64,7 +64,7 @@ public class Pkcs11Signature implements IExternalSignature {
 
         // Ensure there are at least three certificates
         if (objectHandles.size() < 3) {
-            throw new Pkcs11Exception(STR."At least 3 certificates are required for signing. Found: \{objectHandles.size()}");
+            throw new Pkcs11Exception("At least 3 certificates are required for signing. Found: %s".formatted(objectHandles.size()));
         }
 
         // Get the value of each certificate
@@ -113,7 +113,7 @@ public class Pkcs11Signature implements IExternalSignature {
             pkcs11Library.C_SignInit(pkcs11Session.getSessionId(), CkMechanism.CKM_SHA256_RSA_PKCS, privateKeyObjectId);
             return pkcs11Library.C_Sign(pkcs11Session.getSessionId(), message, 8000);
         } catch (Exception exception) {
-            throw new GeneralSecurityException(STR."Unable to sign: \{exception.getMessage()}", exception);
+            throw new GeneralSecurityException("Unable to sign: %s".formatted(exception.getMessage()), exception);
         }
     }
 }

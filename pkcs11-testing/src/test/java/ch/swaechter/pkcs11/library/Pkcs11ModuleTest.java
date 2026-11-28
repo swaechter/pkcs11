@@ -44,7 +44,7 @@ public class Pkcs11ModuleTest {
             assertEquals("SafeNet eToken PKCS#11", pkcs11Info.getLibraryDescription());
             Pkcs11Version libraryVersion = pkcs11Info.getLibraryVersion();
             assertEquals(10, libraryVersion.major());
-            assertTrue(libraryVersion.minor() == 7 || libraryVersion.minor() == 8);
+            assertTrue(libraryVersion.minor() > 7);
 
             // Get the slots
             List<Pkcs11Slot> pkcs11Slots = pkcs11Module.getSlots(true);
