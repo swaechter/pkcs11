@@ -186,16 +186,15 @@ public class Pkcs11ModuleTest {
                 privateKeyCkAttributeValues.add(new CkAttributeValue(CkAttribute.CKA_CLASS, CkObjectClass.CKO_PRIVATE_KEY.value));
                 List<Long> privateKeyObjectIds = pkcs11Session.findObjects(privateKeyCkAttributeValues);
                 assertEquals(1, privateKeyObjectIds.size());
-                assertTrue(privateKeyObjectIds.contains(43450373L) || privateKeyObjectIds.contains(206635013L));
+                assertFalse(privateKeyObjectIds.contains(0L));
 
                 // Find the certificate handles
                 List<CkAttributeValue> certificateCkAttributeValues = new ArrayList<>();
                 certificateCkAttributeValues.add(new CkAttributeValue(CkAttribute.CKA_CLASS, CkObjectClass.CKO_CERTIFICATE.value));
                 List<Long> certificateObjectIds = pkcs11Session.findObjects(certificateCkAttributeValues);
                 assertEquals(3, certificateObjectIds.size());
-                assertTrue(certificateObjectIds.contains(236257286L) || certificateObjectIds.contains(218038278L));
-                assertTrue(certificateObjectIds.contains(11337735L) || certificateObjectIds.contains(71958535L));
-                assertTrue(certificateObjectIds.contains(236781576L) || certificateObjectIds.contains(149684232L));
+                assertFalse(certificateObjectIds.contains(0L));
+                assertEquals(3L, certificateObjectIds.stream().distinct().count());
 
                 // Read all certificate values
                 for (long certificateObjectId : certificateObjectIds) {

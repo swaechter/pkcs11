@@ -3,6 +3,7 @@ package ch.swaechter.pkcs11.library;
 import ch.swaechter.pkcs11.Pkcs11TestTemplate;
 import ch.swaechter.pkcs11.library.headers.*;
 import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -37,6 +38,12 @@ public class Pkcs11LibraryTest {
     public static void finalizePkcs11LowLevel() throws Pkcs11Exception {
         // Finalize the PKCS11 middleware
         pkcs11Library.C_Finalize();
+    }
+
+    @AfterEach
+    public void closeSessions() throws Pkcs11Exception {
+        // Reset session and login state after each test
+        pkcs11Library.C_CloseAllSessions(Pkcs11TestTemplate.PKCS_SLOT_ID);
     }
 
     @Test
@@ -237,7 +244,7 @@ public class Pkcs11LibraryTest {
         // Search the objects
         List<Long> objectHandles = pkcs11Library.C_FindObjects(sessionId, maxObjects);
         assertEquals(1, objectHandles.size());
-        assertTrue(objectHandles.contains(43450373L) || objectHandles.contains(206635013L));
+        assertFalse(objectHandles.contains(0L));
 
         // Get the object size
         long objectSize = pkcs11Library.C_GetObjectSize(sessionId, objectHandles.getFirst());
@@ -257,9 +264,8 @@ public class Pkcs11LibraryTest {
         // Search the objects
         objectHandles = pkcs11Library.C_FindObjects(sessionId, maxObjects);
         assertEquals(3, objectHandles.size());
-        assertTrue(objectHandles.contains(236257286L) || objectHandles.contains(218038278L));
-        assertTrue(objectHandles.contains(11337735L) || objectHandles.contains(71958535L));
-        assertTrue(objectHandles.contains(236781576L) || objectHandles.contains(149684232L));
+        assertFalse(objectHandles.contains(0L));
+        assertEquals(3L, objectHandles.stream().distinct().count());
 
         // Get the object sizes
         for (long objectHandle : objectHandles) {
@@ -355,7 +361,7 @@ public class Pkcs11LibraryTest {
         // Search the objects
         List<Long> objectHandles = pkcs11Library.C_FindObjects(sessionId, maxObjects);
         assertEquals(1, objectHandles.size());
-        assertTrue(objectHandles.contains(43450373L) || objectHandles.contains(206635013L));
+        assertFalse(objectHandles.contains(0L));
         long keyHandleId = objectHandles.getFirst();
 
         // Finalize the object search

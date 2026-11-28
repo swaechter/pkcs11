@@ -191,7 +191,7 @@ public abstract class Pkcs11Library extends Pkcs11Template {
 
             // Allocate a buffer for the given slots
             int slotCount = (int) readLong(slotIdCountMemorySegment);
-            slotIdsMemorySegment = allocateLong(arena, slotCount);
+            slotIdsMemorySegment = allocateLongArray(arena, slotCount);
 
             // Invoke the function to get the slot list
             ckResult = CkResult.valueOf((int) methodHandle.invokeExact(presentFlag, slotIdsMemorySegment, slotIdCountMemorySegment));

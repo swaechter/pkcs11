@@ -38,7 +38,7 @@ public class LinuxPkcs11Library extends Pkcs11Library {
      */
     @Override
     public MemorySegment allocateLong(Arena arena, long value) {
-        return arena.allocate(JAVA_LONG, value);
+        return arena.allocateFrom(JAVA_LONG, value);
     }
 
     /**
@@ -71,7 +71,7 @@ public class LinuxPkcs11Library extends Pkcs11Library {
     @Override
     public long readLong(MemorySegment memorySegment, GroupLayout groupLayout, String name) {
         VarHandle varHandle = groupLayout.varHandle(MemoryLayout.PathElement.groupElement(name));
-        return (long) varHandle.get(memorySegment);
+        return (long) varHandle.get(memorySegment, 0L);
     }
 
     /**
