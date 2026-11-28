@@ -75,7 +75,7 @@ public abstract class Pkcs11Library extends Pkcs11Template {
             MemorySegment pInitArgsMemorySegment = MemorySegment.NULL;
 
             // Invoke the function
-            FunctionDescriptor functionDescriptor = FunctionDescriptor.of(JAVA_INT, ValueLayout.ADDRESS.withTargetLayout(MemoryLayout.sequenceLayout(JAVA_BYTE)));
+            FunctionDescriptor functionDescriptor = FunctionDescriptor.of(JAVA_INT, ValueLayout.ADDRESS);
             MethodHandle methodHandle = downCallHandle("C_Initialize", functionDescriptor);
             CkResult ckResult = CkResult.valueOf((int) methodHandle.invokeExact(pInitArgsMemorySegment));
 
@@ -99,7 +99,7 @@ public abstract class Pkcs11Library extends Pkcs11Template {
             MemorySegment pReservedMemorySegment = MemorySegment.NULL;
 
             // Invoke the function
-            FunctionDescriptor functionDescriptor = FunctionDescriptor.of(JAVA_INT, ValueLayout.ADDRESS.withTargetLayout(MemoryLayout.sequenceLayout(JAVA_BYTE)));
+            FunctionDescriptor functionDescriptor = FunctionDescriptor.of(JAVA_INT, ValueLayout.ADDRESS);
             MethodHandle methodHandle = downCallHandle("C_Finalize", functionDescriptor);
             CkResult ckResult = CkResult.valueOf((int) methodHandle.invokeExact(pReservedMemorySegment));
             if (ckResult != CkResult.CKR_OK) {
@@ -122,7 +122,7 @@ public abstract class Pkcs11Library extends Pkcs11Template {
             MemorySegment infoMemorySegment = arena.allocate(ckInfoLayout);
 
             // Invoke the function
-            FunctionDescriptor functionDescriptor = FunctionDescriptor.of(JAVA_INT, ValueLayout.ADDRESS.withTargetLayout(MemoryLayout.sequenceLayout(JAVA_BYTE)));
+            FunctionDescriptor functionDescriptor = FunctionDescriptor.of(JAVA_INT, ValueLayout.ADDRESS);
             MethodHandle methodHandle = downCallHandle("C_GetInfo", functionDescriptor);
             CkResult ckResult = CkResult.valueOf((int) methodHandle.invokeExact(infoMemorySegment));
             if (ckResult != CkResult.CKR_OK) {
@@ -131,8 +131,8 @@ public abstract class Pkcs11Library extends Pkcs11Template {
 
             // Get the cryptoki version
             MemorySegment cryptokiNamedMemorySegment = invokeExact(ckInfoCryptokiVersionHandle, infoMemorySegment);
-            byte cryptokiMajor = (byte) ckVersionMajorVarHandle.get(cryptokiNamedMemorySegment);
-            byte cryptokiMinor = (byte) ckVersionMinorHandle.get(cryptokiNamedMemorySegment);
+            byte cryptokiMajor = (byte) ckVersionMajorVarHandle.get(cryptokiNamedMemorySegment, 0L);
+            byte cryptokiMinor = (byte) ckVersionMinorHandle.get(cryptokiNamedMemorySegment, 0L);
             CkVersion cryptokiVersion = new CkVersion(cryptokiMajor, cryptokiMinor);
 
             // Get the manufacturer ID
@@ -140,8 +140,8 @@ public abstract class Pkcs11Library extends Pkcs11Template {
 
             // Vet the library version
             MemorySegment libraryNamedMemorySegment = invokeExact(ckInfoLibraryVersionHandle, infoMemorySegment);
-            byte libraryMajor = (byte) ckVersionMajorVarHandle.get(libraryNamedMemorySegment);
-            byte libraryMinor = (byte) ckVersionMinorHandle.get(libraryNamedMemorySegment);
+            byte libraryMajor = (byte) ckVersionMajorVarHandle.get(libraryNamedMemorySegment, 0L);
+            byte libraryMinor = (byte) ckVersionMinorHandle.get(libraryNamedMemorySegment, 0L);
             CkVersion libraryVersion = new CkVersion(libraryMajor, libraryMinor);
 
             // Get the flags
@@ -176,7 +176,7 @@ public abstract class Pkcs11Library extends Pkcs11Template {
             byte presentFlag = tokenPresent ? (byte) 0x1 : (byte) 0x0;
 
             // Define the function
-            FunctionDescriptor functionDescriptor = FunctionDescriptor.of(JAVA_INT, JAVA_BYTE, ValueLayout.ADDRESS.withTargetLayout(MemoryLayout.sequenceLayout(JAVA_BYTE)), ValueLayout.ADDRESS.withTargetLayout(MemoryLayout.sequenceLayout(JAVA_BYTE)));
+            FunctionDescriptor functionDescriptor = FunctionDescriptor.of(JAVA_INT, JAVA_BYTE, ValueLayout.ADDRESS, ValueLayout.ADDRESS);
             MethodHandle methodHandle = downCallHandle("C_GetSlotList", functionDescriptor);
 
             // Allocate an array with maxSlots items/potential tokens
@@ -191,7 +191,7 @@ public abstract class Pkcs11Library extends Pkcs11Template {
 
             // Allocate a buffer for the given slots
             int slotCount = (int) readLong(slotIdCountMemorySegment);
-            slotIdsMemorySegment = allocateLong(arena, slotCount);
+            slotIdsMemorySegment = allocateLongArray(arena, slotCount);
 
             // Invoke the function to get the slot list
             ckResult = CkResult.valueOf((int) methodHandle.invokeExact(presentFlag, slotIdsMemorySegment, slotIdCountMemorySegment));
@@ -227,7 +227,7 @@ public abstract class Pkcs11Library extends Pkcs11Template {
             MemorySegment slotInfoMemorySegment = arena.allocate(ckSlotInfoLayout);
 
             // Invoke the function
-            FunctionDescriptor functionDescriptor = FunctionDescriptor.of(JAVA_INT, JAVA_INT, ValueLayout.ADDRESS.withTargetLayout(MemoryLayout.sequenceLayout(JAVA_BYTE)));
+            FunctionDescriptor functionDescriptor = FunctionDescriptor.of(JAVA_INT, JAVA_INT, ValueLayout.ADDRESS);
             MethodHandle methodHandle = downCallHandle("C_GetSlotInfo", functionDescriptor);
             CkResult ckResult = CkResult.valueOf((int) methodHandle.invoke((int) slotId, slotInfoMemorySegment));
             if (ckResult != CkResult.CKR_OK) {
@@ -245,14 +245,14 @@ public abstract class Pkcs11Library extends Pkcs11Template {
 
             // Get the hardware version
             MemorySegment hardwareNamedMemorySegment = invokeExact(ckSlotInfoHardwareVersionHandle, slotInfoMemorySegment);
-            byte hardwareMajor = (byte) ckVersionMajorVarHandle.get(hardwareNamedMemorySegment);
-            byte hardwareMinor = (byte) ckVersionMinorHandle.get(hardwareNamedMemorySegment);
+            byte hardwareMajor = (byte) ckVersionMajorVarHandle.get(hardwareNamedMemorySegment, 0L);
+            byte hardwareMinor = (byte) ckVersionMinorHandle.get(hardwareNamedMemorySegment, 0L);
             CkVersion hardwareVersion = new CkVersion(hardwareMajor, hardwareMinor);
 
             // Get the firmware version
             MemorySegment firmwareNamedMemorySegment = invokeExact(ckSlotInfoFirmwareVersionHandle, slotInfoMemorySegment);
-            byte firmwareMajor = (byte) ckVersionMajorVarHandle.get(firmwareNamedMemorySegment);
-            byte firmwareMinor = (byte) ckVersionMinorHandle.get(firmwareNamedMemorySegment);
+            byte firmwareMajor = (byte) ckVersionMajorVarHandle.get(firmwareNamedMemorySegment, 0L);
+            byte firmwareMinor = (byte) ckVersionMinorHandle.get(firmwareNamedMemorySegment, 0L);
             CkVersion firmwareVersion = new CkVersion(firmwareMajor, firmwareMinor);
 
             // Return the slot info
@@ -281,7 +281,7 @@ public abstract class Pkcs11Library extends Pkcs11Template {
             MemorySegment tokenInfoMemorySegment = arena.allocate(ckTokenInfoLayout);
 
             // Invoke the function
-            FunctionDescriptor functionDescriptor = FunctionDescriptor.of(JAVA_INT, JAVA_INT, ValueLayout.ADDRESS.withTargetLayout(MemoryLayout.sequenceLayout(JAVA_BYTE)));
+            FunctionDescriptor functionDescriptor = FunctionDescriptor.of(JAVA_INT, JAVA_INT, ValueLayout.ADDRESS);
             MethodHandle methodHandle = downCallHandle("C_GetTokenInfo", functionDescriptor);
             CkResult ckResult = CkResult.valueOf((int) methodHandle.invokeExact((int) slotId, tokenInfoMemorySegment));
             if (ckResult != CkResult.CKR_OK) {
@@ -315,14 +315,14 @@ public abstract class Pkcs11Library extends Pkcs11Template {
 
             // Get the hardware version
             MemorySegment hardwareNamedMemorySegment = invokeExact(ckTokenInfoHardwareVersionHandle, tokenInfoMemorySegment);
-            byte hardwareMajor = (byte) ckVersionMajorVarHandle.get(hardwareNamedMemorySegment);
-            byte hardwareMinor = (byte) ckVersionMinorHandle.get(hardwareNamedMemorySegment);
+            byte hardwareMajor = (byte) ckVersionMajorVarHandle.get(hardwareNamedMemorySegment, 0L);
+            byte hardwareMinor = (byte) ckVersionMinorHandle.get(hardwareNamedMemorySegment, 0L);
             CkVersion hardwareVersion = new CkVersion(hardwareMajor, hardwareMinor);
 
             // Get the firmware version
             MemorySegment firmwareNamedMemorySegment = invokeExact(ckTokenInfoFirmwareVersionHandle, tokenInfoMemorySegment);
-            byte firmwareMajor = (byte) ckVersionMajorVarHandle.get(firmwareNamedMemorySegment);
-            byte firmwareMinor = (byte) ckVersionMinorHandle.get(firmwareNamedMemorySegment);
+            byte firmwareMajor = (byte) ckVersionMajorVarHandle.get(firmwareNamedMemorySegment, 0L);
+            byte firmwareMinor = (byte) ckVersionMinorHandle.get(firmwareNamedMemorySegment, 0L);
             CkVersion firmwareVersion = new CkVersion(firmwareMajor, firmwareMinor);
 
             // Get the time
@@ -364,10 +364,10 @@ public abstract class Pkcs11Library extends Pkcs11Template {
     public void C_InitPIN(long sessionId, String newPin) throws Pkcs11Exception {
         try (Arena arena = Arena.ofConfined()) {
             // Convert the new PIN or use null for a token with a protected authentication path
-            MemorySegment newPinMemorySegment = newPin != null ? arena.allocateArray(ValueLayout.JAVA_BYTE, newPin.getBytes(StandardCharsets.US_ASCII)) : MemorySegment.NULL;
+            MemorySegment newPinMemorySegment = newPin != null ? arena.allocateFrom(ValueLayout.JAVA_BYTE, newPin.getBytes(StandardCharsets.US_ASCII)) : MemorySegment.NULL;
 
             // Invoke the function
-            FunctionDescriptor functionDescriptor = FunctionDescriptor.of(JAVA_INT, JAVA_INT, ValueLayout.ADDRESS.withTargetLayout(MemoryLayout.sequenceLayout(JAVA_BYTE)), JAVA_INT);
+            FunctionDescriptor functionDescriptor = FunctionDescriptor.of(JAVA_INT, JAVA_INT, ValueLayout.ADDRESS, JAVA_INT);
             MethodHandle methodHandle = downCallHandle("C_InitPIN", functionDescriptor);
             CkResult ckResult = CkResult.valueOf((int) methodHandle.invokeExact((int) sessionId, newPinMemorySegment, (int) newPinMemorySegment.byteSize()));
             if (ckResult != CkResult.CKR_OK) {
@@ -389,11 +389,11 @@ public abstract class Pkcs11Library extends Pkcs11Template {
     public void C_SetPIN(long sessionId, String currentPin, String newPin) throws Pkcs11Exception {
         try (Arena arena = Arena.ofConfined()) {
             // Convert the current/new PIN or use null for a token with a protected authentication path
-            MemorySegment currentPinMemorySegment = currentPin != null ? arena.allocateArray(ValueLayout.JAVA_BYTE, currentPin.getBytes(StandardCharsets.US_ASCII)) : MemorySegment.NULL;
-            MemorySegment newPinMemorySegment = newPin != null ? arena.allocateArray(ValueLayout.JAVA_BYTE, newPin.getBytes(StandardCharsets.US_ASCII)) : MemorySegment.NULL;
+            MemorySegment currentPinMemorySegment = currentPin != null ? arena.allocateFrom(ValueLayout.JAVA_BYTE, currentPin.getBytes(StandardCharsets.US_ASCII)) : MemorySegment.NULL;
+            MemorySegment newPinMemorySegment = newPin != null ? arena.allocateFrom(ValueLayout.JAVA_BYTE, newPin.getBytes(StandardCharsets.US_ASCII)) : MemorySegment.NULL;
 
             // Invoke the function
-            FunctionDescriptor functionDescriptor = FunctionDescriptor.of(JAVA_INT, JAVA_INT, ValueLayout.ADDRESS.withTargetLayout(MemoryLayout.sequenceLayout(JAVA_BYTE)), JAVA_INT, ValueLayout.ADDRESS.withTargetLayout(MemoryLayout.sequenceLayout(JAVA_BYTE)), JAVA_INT);
+            FunctionDescriptor functionDescriptor = FunctionDescriptor.of(JAVA_INT, JAVA_INT, ValueLayout.ADDRESS, JAVA_INT, ValueLayout.ADDRESS, JAVA_INT);
             MethodHandle methodHandle = downCallHandle("C_SetPIN", functionDescriptor);
             CkResult ckResult = CkResult.valueOf((int) methodHandle.invokeExact((int) sessionId, currentPinMemorySegment, (int) currentPinMemorySegment.byteSize(), newPinMemorySegment, (int) newPinMemorySegment.byteSize()));
             if (ckResult != CkResult.CKR_OK) {
@@ -420,7 +420,7 @@ public abstract class Pkcs11Library extends Pkcs11Template {
             MemorySegment sessionIdMemorySegment = allocateLong(arena);
 
             // Invoke the function
-            FunctionDescriptor functionDescriptor = FunctionDescriptor.of(JAVA_INT, JAVA_INT, JAVA_INT, ValueLayout.ADDRESS.withTargetLayout(MemoryLayout.sequenceLayout(JAVA_BYTE)), ValueLayout.ADDRESS.withTargetLayout(MemoryLayout.sequenceLayout(JAVA_BYTE)), ValueLayout.ADDRESS.withTargetLayout(MemoryLayout.sequenceLayout(JAVA_BYTE)));
+            FunctionDescriptor functionDescriptor = FunctionDescriptor.of(JAVA_INT, JAVA_INT, JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS);
             MethodHandle methodHandle = downCallHandle("C_OpenSession", functionDescriptor);
             CkResult ckResult = CkResult.valueOf((int) methodHandle.invokeExact((int) slotId, (int) flags, pApplicationMemorySegment, notifyMemorySegment, sessionIdMemorySegment));
             if (ckResult != CkResult.CKR_OK) {
@@ -487,7 +487,7 @@ public abstract class Pkcs11Library extends Pkcs11Template {
             MemorySegment sessionInfoMemorySegment = arena.allocate(ckSessionInfoLayout);
 
             // Invoke the function
-            FunctionDescriptor functionDescriptor = FunctionDescriptor.of(JAVA_INT, JAVA_INT, ValueLayout.ADDRESS.withTargetLayout(MemoryLayout.sequenceLayout(JAVA_BYTE)));
+            FunctionDescriptor functionDescriptor = FunctionDescriptor.of(JAVA_INT, JAVA_INT, ValueLayout.ADDRESS);
             MethodHandle methodHandle = downCallHandle("C_GetSessionInfo", functionDescriptor);
             CkResult ckResult = CkResult.valueOf((int) methodHandle.invokeExact((int) sessionId, sessionInfoMemorySegment));
             if (ckResult != CkResult.CKR_OK) {
@@ -533,10 +533,10 @@ public abstract class Pkcs11Library extends Pkcs11Template {
             long userType = ckUserType.value;
 
             // Convert the PIN/PUK or use null for a token with a protected authentication path
-            MemorySegment pinOrPukMemorySegment = pinOrPuk != null ? arena.allocateArray(ValueLayout.JAVA_BYTE, pinOrPuk.getBytes(StandardCharsets.US_ASCII)) : MemorySegment.NULL;
+            MemorySegment pinOrPukMemorySegment = pinOrPuk != null ? arena.allocateFrom(ValueLayout.JAVA_BYTE, pinOrPuk.getBytes(StandardCharsets.US_ASCII)) : MemorySegment.NULL;
 
             // Invoke the function
-            FunctionDescriptor functionDescriptor = FunctionDescriptor.of(JAVA_INT, JAVA_INT, JAVA_INT, ValueLayout.ADDRESS.withTargetLayout(MemoryLayout.sequenceLayout(JAVA_BYTE)), JAVA_INT);
+            FunctionDescriptor functionDescriptor = FunctionDescriptor.of(JAVA_INT, JAVA_INT, JAVA_INT, ValueLayout.ADDRESS, JAVA_INT);
             MethodHandle methodHandle = downCallHandle("C_Login", functionDescriptor);
             CkResult ckResult = CkResult.valueOf((int) methodHandle.invokeExact((int) sessionId, (int) userType, pinOrPukMemorySegment, (int) pinOrPukMemorySegment.byteSize()));
             if (ckResult != CkResult.CKR_OK) {
@@ -581,7 +581,7 @@ public abstract class Pkcs11Library extends Pkcs11Template {
             MemorySegment objectSizeMemorySegment = allocateLong(arena);
 
             // Invoke the function
-            FunctionDescriptor functionDescriptor = FunctionDescriptor.of(JAVA_INT, JAVA_INT, JAVA_INT, ValueLayout.ADDRESS.withTargetLayout(MemoryLayout.sequenceLayout(JAVA_BYTE)));
+            FunctionDescriptor functionDescriptor = FunctionDescriptor.of(JAVA_INT, JAVA_INT, JAVA_INT, ValueLayout.ADDRESS);
             MethodHandle methodHandle = downCallHandle("C_GetObjectSize", functionDescriptor);
             CkResult ckResult = CkResult.valueOf((int) methodHandle.invokeExact((int) sessionId, (int) objectHandleId, objectSizeMemorySegment));
             if (ckResult != CkResult.CKR_OK) {
@@ -607,7 +607,7 @@ public abstract class Pkcs11Library extends Pkcs11Template {
     public List<byte[]> C_GetAttributeValue(long sessionId, long objectHandleId, List<CkAttribute> attributes) throws Pkcs11Exception {
         try (Arena arena = Arena.ofConfined()) {
             // Define the function
-            FunctionDescriptor functionDescriptor = FunctionDescriptor.of(JAVA_INT, JAVA_INT, JAVA_INT, ValueLayout.ADDRESS.withTargetLayout(MemoryLayout.sequenceLayout(JAVA_BYTE)), JAVA_INT);
+            FunctionDescriptor functionDescriptor = FunctionDescriptor.of(JAVA_INT, JAVA_INT, JAVA_INT, ValueLayout.ADDRESS, JAVA_INT);
             MethodHandle methodHandle = downCallHandle("C_GetAttributeValue", functionDescriptor);
 
             // Create a struct array with the attributes
@@ -617,9 +617,9 @@ public abstract class Pkcs11Library extends Pkcs11Template {
             for (int i = 0; i < attributes.size(); i++) {
                 // Get the attribute
                 CkAttribute ckAttribute = attributes.get(i);
-                ckAttributeTypeHandle.set(attributesMemorySegment.asSlice(i * ckAttributeLayout.byteSize()), ckAttribute.value);
-                ckAttributePValueHandle.set(attributesMemorySegment.asSlice(i * ckAttributeLayout.byteSize()), MemorySegment.NULL);
-                ckAttributeValueLenHandle.set(attributesMemorySegment.asSlice(i * ckAttributeLayout.byteSize()), 0);
+                ckAttributeTypeHandle.set(attributesMemorySegment.asSlice(i * ckAttributeLayout.byteSize()), 0L, ckAttribute.value);
+                ckAttributePValueHandle.set(attributesMemorySegment.asSlice(i * ckAttributeLayout.byteSize()), 0L, MemorySegment.NULL);
+                ckAttributeValueLenHandle.set(attributesMemorySegment.asSlice(i * ckAttributeLayout.byteSize()), 0L, 0);
             }
 
             // Invoke the function to get the sizes we have to allocate
@@ -635,12 +635,12 @@ public abstract class Pkcs11Library extends Pkcs11Template {
                 long size = 2000;
 
                 // Allocate the attribute value
-                MemorySegment attributeValueMemorySegment = arena.allocateArray(JAVA_BYTE, size);
+                MemorySegment attributeValueMemorySegment = arena.allocate(JAVA_BYTE, size);
                 allocatedMemorySegments.add(attributeValueMemorySegment);
 
                 // Set the attribute value pointer
-                ckAttributePValueHandle.set(attributesMemorySegment.asSlice(i * ckAttributeLayout.byteSize()), attributeValueMemorySegment);
-                ckAttributeValueLenHandle.set(attributesMemorySegment.asSlice(i * ckAttributeLayout.byteSize()), (int) attributeValueMemorySegment.byteSize());
+                ckAttributePValueHandle.set(attributesMemorySegment.asSlice(i * ckAttributeLayout.byteSize()), 0L, attributeValueMemorySegment);
+                ckAttributeValueLenHandle.set(attributesMemorySegment.asSlice(i * ckAttributeLayout.byteSize()), 0L, (int) attributeValueMemorySegment.byteSize());
             }
 
             // Invoke the function to get the attribute values
@@ -653,7 +653,7 @@ public abstract class Pkcs11Library extends Pkcs11Template {
             List<byte[]> returnValues = new ArrayList<>(attributes.size());
             for (int i = 0; i < attributes.size(); i++) {
                 byte[] data = readBytes(allocatedMemorySegments.get(i));
-                long value = (long) ckAttributeValueLenHandle.get(attributesMemorySegment.asSlice(i * ckAttributeLayout.byteSize()));
+                long value = (long) ckAttributeValueLenHandle.get(attributesMemorySegment.asSlice(i * ckAttributeLayout.byteSize()), 0L);
                 byte[] realData = Arrays.copyOf(data, (int) value);
                 returnValues.add(realData);
             }
@@ -683,7 +683,7 @@ public abstract class Pkcs11Library extends Pkcs11Template {
                 CkAttributeValue ckAttribute = searchTemplate.get(i);
 
                 // Set the type
-                ckAttributeTypeHandle.set(attributesMemorySegment.asSlice(i * ckAttributeLayout.byteSize()), ckAttribute.type().value);
+                ckAttributeTypeHandle.set(attributesMemorySegment.asSlice(i * ckAttributeLayout.byteSize()), 0L, ckAttribute.type().value);
 
                 // Set the value
                 if (ckAttribute.pValue() != null) {
@@ -691,17 +691,17 @@ public abstract class Pkcs11Library extends Pkcs11Template {
                     MemorySegment objectClassMemorySegment = allocateLong(arena, ckAttribute.pValue());
 
                     // Set the value and length
-                    ckAttributePValueHandle.set(attributesMemorySegment.asSlice(i * ckAttributeLayout.byteSize()), objectClassMemorySegment);
-                    ckAttributeValueLenHandle.set(attributesMemorySegment.asSlice(i * ckAttributeLayout.byteSize()), (int) objectClassMemorySegment.byteSize());
+                    ckAttributePValueHandle.set(attributesMemorySegment.asSlice(i * ckAttributeLayout.byteSize()), 0L, objectClassMemorySegment);
+                    ckAttributeValueLenHandle.set(attributesMemorySegment.asSlice(i * ckAttributeLayout.byteSize()), 0L, (int) objectClassMemorySegment.byteSize());
                 } else {
                     // Set a missing value with zero length
-                    ckAttributePValueHandle.set(attributesMemorySegment.asSlice(i * ckAttributeLayout.byteSize()), MemorySegment.NULL);
-                    ckAttributeValueLenHandle.set(attributesMemorySegment.asSlice(i * ckAttributeLayout.byteSize()), 0);
+                    ckAttributePValueHandle.set(attributesMemorySegment.asSlice(i * ckAttributeLayout.byteSize()), 0L, MemorySegment.NULL);
+                    ckAttributeValueLenHandle.set(attributesMemorySegment.asSlice(i * ckAttributeLayout.byteSize()), 0L, 0);
                 }
             }
 
             // Invoke the function
-            FunctionDescriptor functionDescriptor = FunctionDescriptor.of(JAVA_INT, JAVA_INT, ValueLayout.ADDRESS.withTargetLayout(MemoryLayout.sequenceLayout(JAVA_BYTE)), JAVA_INT);
+            FunctionDescriptor functionDescriptor = FunctionDescriptor.of(JAVA_INT, JAVA_INT, ValueLayout.ADDRESS, JAVA_INT);
             MethodHandle methodHandle = downCallHandle("C_FindObjectsInit", functionDescriptor);
             CkResult ckResult = CkResult.valueOf((int) methodHandle.invokeExact((int) sessionId, attributesMemorySegment, 1));
             if (ckResult != CkResult.CKR_OK) {
@@ -729,7 +729,7 @@ public abstract class Pkcs11Library extends Pkcs11Template {
             MemorySegment objectHandlesMemorySegment = allocateLongArray(arena, maxObjects);
 
             // Invoke the function
-            FunctionDescriptor functionDescriptor = FunctionDescriptor.of(JAVA_INT, JAVA_INT, ValueLayout.ADDRESS.withTargetLayout(MemoryLayout.sequenceLayout(JAVA_BYTE)), JAVA_INT, ValueLayout.ADDRESS.withTargetLayout(MemoryLayout.sequenceLayout(JAVA_BYTE)));
+            FunctionDescriptor functionDescriptor = FunctionDescriptor.of(JAVA_INT, JAVA_INT, ValueLayout.ADDRESS, JAVA_INT, ValueLayout.ADDRESS);
             MethodHandle methodHandle = downCallHandle("C_FindObjects", functionDescriptor);
             CkResult ckResult = CkResult.valueOf((int) methodHandle.invokeExact((int) sessionId, objectHandlesMemorySegment, maxObjects, objectCountMemorySegment));
             if (ckResult != CkResult.CKR_OK) {
@@ -783,12 +783,12 @@ public abstract class Pkcs11Library extends Pkcs11Template {
         try (Arena arena = Arena.ofConfined()) {
             // Allocate the mechanism
             MemorySegment mechanismMemorySegment = arena.allocate(ckMechanismLayout);
-            ckMechanismMechanismHandle.set(mechanismMemorySegment, mechanism.value);
-            ckMechanismPParameterHandle.set(mechanismMemorySegment, MemorySegment.NULL);
-            ckMechanismParameterLenHandle.set(mechanismMemorySegment, 0);
+            ckMechanismMechanismHandle.set(mechanismMemorySegment, 0L, mechanism.value);
+            ckMechanismPParameterHandle.set(mechanismMemorySegment, 0L, MemorySegment.NULL);
+            ckMechanismParameterLenHandle.set(mechanismMemorySegment, 0L, 0);
 
             // Invoke the function
-            FunctionDescriptor functionDescriptor = FunctionDescriptor.of(JAVA_INT, JAVA_INT, ValueLayout.ADDRESS.withTargetLayout(MemoryLayout.sequenceLayout(JAVA_BYTE)));
+            FunctionDescriptor functionDescriptor = FunctionDescriptor.of(JAVA_INT, JAVA_INT, ValueLayout.ADDRESS);
             MethodHandle methodHandle = downCallHandle("C_DigestInit", functionDescriptor);
             CkResult ckResult = CkResult.valueOf((int) methodHandle.invokeExact((int) sessionId, mechanismMemorySegment));
             if (ckResult != CkResult.CKR_OK) {
@@ -810,11 +810,11 @@ public abstract class Pkcs11Library extends Pkcs11Template {
     public byte[] C_Digest(long sessionId, byte[] data) throws Pkcs11Exception {
         try (Arena arena = Arena.ofConfined()) {
             // Define the function
-            FunctionDescriptor functionDescriptor = FunctionDescriptor.of(JAVA_INT, JAVA_INT, ValueLayout.ADDRESS.withTargetLayout(MemoryLayout.sequenceLayout(JAVA_BYTE)), JAVA_INT, ValueLayout.ADDRESS.withTargetLayout(MemoryLayout.sequenceLayout(JAVA_BYTE)), ValueLayout.ADDRESS.withTargetLayout(MemoryLayout.sequenceLayout(JAVA_BYTE)));
+            FunctionDescriptor functionDescriptor = FunctionDescriptor.of(JAVA_INT, JAVA_INT, ValueLayout.ADDRESS, JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS);
             MethodHandle methodHandle = downCallHandle("C_Digest", functionDescriptor);
 
             // Allocate an array for the data
-            MemorySegment messageMemorySegment = arena.allocateArray(JAVA_BYTE, data);
+            MemorySegment messageMemorySegment = arena.allocateFrom(JAVA_BYTE, data);
 
             // Allocate a value to hold the digest length
             MemorySegment digestMemorySegment = MemorySegment.NULL;
@@ -828,7 +828,7 @@ public abstract class Pkcs11Library extends Pkcs11Template {
 
             // Allocate the digest buffer
             int digestLength = (int) readLong(digestLengthMemorySegment);
-            digestMemorySegment = arena.allocateArray(JAVA_BYTE, digestLength);
+            digestMemorySegment = arena.allocate(JAVA_BYTE, digestLength);
 
             // Invoke the function to digest the data
             ckResult = CkResult.valueOf((int) methodHandle.invokeExact((int) sessionId, messageMemorySegment, (int) messageMemorySegment.byteSize(), digestMemorySegment, digestLengthMemorySegment));
@@ -853,10 +853,10 @@ public abstract class Pkcs11Library extends Pkcs11Template {
     public void C_DigestUpdate(long sessionId, byte[] data) throws Pkcs11Exception {
         try (Arena arena = Arena.ofConfined()) {
             // Allocate an array for the data
-            MemorySegment messageMemorySegment = arena.allocateArray(JAVA_BYTE, data);
+            MemorySegment messageMemorySegment = arena.allocateFrom(JAVA_BYTE, data);
 
             // Invoke the function to digest the data
-            FunctionDescriptor functionDescriptor = FunctionDescriptor.of(JAVA_INT, JAVA_INT, ValueLayout.ADDRESS.withTargetLayout(MemoryLayout.sequenceLayout(JAVA_BYTE)), JAVA_INT);
+            FunctionDescriptor functionDescriptor = FunctionDescriptor.of(JAVA_INT, JAVA_INT, ValueLayout.ADDRESS, JAVA_INT);
             MethodHandle methodHandle = downCallHandle("C_DigestUpdate", functionDescriptor);
             CkResult ckResult = CkResult.valueOf((int) methodHandle.invokeExact((int) sessionId, messageMemorySegment, (int) messageMemorySegment.byteSize()));
             if (ckResult != CkResult.CKR_OK) {
@@ -877,7 +877,7 @@ public abstract class Pkcs11Library extends Pkcs11Template {
     public byte[] C_DigestFinal(long sessionId) throws Pkcs11Exception {
         try (Arena arena = Arena.ofConfined()) {
             // Define the function
-            FunctionDescriptor functionDescriptor = FunctionDescriptor.of(JAVA_INT, JAVA_INT, ValueLayout.ADDRESS.withTargetLayout(MemoryLayout.sequenceLayout(JAVA_BYTE)), ValueLayout.ADDRESS.withTargetLayout(MemoryLayout.sequenceLayout(JAVA_BYTE)));
+            FunctionDescriptor functionDescriptor = FunctionDescriptor.of(JAVA_INT, JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS);
             MethodHandle methodHandle = downCallHandle("C_DigestFinal", functionDescriptor);
 
             // Allocate a value to hold the digest length
@@ -892,7 +892,7 @@ public abstract class Pkcs11Library extends Pkcs11Template {
 
             // Allocate the digest buffer
             int digestLength = (int) readLong(digestLengthMemorySegment);
-            digestMemorySegment = arena.allocateArray(JAVA_BYTE, digestLength);
+            digestMemorySegment = arena.allocate(JAVA_BYTE, digestLength);
 
             // Invoke the function to digest the data
             ckResult = CkResult.valueOf((int) methodHandle.invokeExact((int) sessionId, digestMemorySegment, digestLengthMemorySegment));
@@ -919,12 +919,12 @@ public abstract class Pkcs11Library extends Pkcs11Template {
         try (Arena arena = Arena.ofConfined()) {
             // Allocate the mechanism
             MemorySegment mechanismMemorySegment = arena.allocate(ckMechanismLayout);
-            ckMechanismMechanismHandle.set(mechanismMemorySegment, mechanism.value);
-            ckMechanismPParameterHandle.set(mechanismMemorySegment, MemorySegment.NULL);
-            ckMechanismParameterLenHandle.set(mechanismMemorySegment, 0);
+            ckMechanismMechanismHandle.set(mechanismMemorySegment, 0L, mechanism.value);
+            ckMechanismPParameterHandle.set(mechanismMemorySegment, 0L, MemorySegment.NULL);
+            ckMechanismParameterLenHandle.set(mechanismMemorySegment, 0L, 0);
 
             // Invoke the function
-            FunctionDescriptor functionDescriptor = FunctionDescriptor.of(JAVA_INT, JAVA_INT, ValueLayout.ADDRESS.withTargetLayout(MemoryLayout.sequenceLayout(JAVA_BYTE)), JAVA_INT);
+            FunctionDescriptor functionDescriptor = FunctionDescriptor.of(JAVA_INT, JAVA_INT, ValueLayout.ADDRESS, JAVA_INT);
             MethodHandle methodHandle = downCallHandle("C_SignInit", functionDescriptor);
             CkResult ckResult = CkResult.valueOf((int) methodHandle.invokeExact((int) sessionId, mechanismMemorySegment, (int) keyHandleId));
             if (ckResult != CkResult.CKR_OK) {
@@ -947,14 +947,14 @@ public abstract class Pkcs11Library extends Pkcs11Template {
     public byte[] C_Sign(long sessionId, byte[] message, int signatureSize) throws Pkcs11Exception {
         try (Arena arena = Arena.ofConfined()) {
             // Allocate an array for the message
-            MemorySegment messageMemorySegment = arena.allocateArray(JAVA_BYTE, message);
+            MemorySegment messageMemorySegment = arena.allocateFrom(JAVA_BYTE, message);
 
             // Allocate an array for the signed data and a pointer for the signature length
-            MemorySegment signedDataMemorySegment = arena.allocateArray(JAVA_BYTE, signatureSize);
+            MemorySegment signedDataMemorySegment = arena.allocate(JAVA_BYTE, signatureSize);
             MemorySegment signedDataLengthMemorySegment = allocateLong(arena, signedDataMemorySegment.byteSize());
 
             // Invoke the function
-            FunctionDescriptor functionDescriptor = FunctionDescriptor.of(JAVA_INT, JAVA_INT, ValueLayout.ADDRESS.withTargetLayout(MemoryLayout.sequenceLayout(JAVA_BYTE)), JAVA_INT, ValueLayout.ADDRESS.withTargetLayout(MemoryLayout.sequenceLayout(JAVA_BYTE)), ValueLayout.ADDRESS.withTargetLayout(MemoryLayout.sequenceLayout(JAVA_BYTE)));
+            FunctionDescriptor functionDescriptor = FunctionDescriptor.of(JAVA_INT, JAVA_INT, ValueLayout.ADDRESS, JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS);
             MethodHandle methodHandle = downCallHandle("C_Sign", functionDescriptor);
             CkResult ckResult = CkResult.valueOf((int) methodHandle.invokeExact((int) sessionId, messageMemorySegment, (int) messageMemorySegment.byteSize(), signedDataMemorySegment, signedDataLengthMemorySegment));
             if (ckResult != CkResult.CKR_OK) {
@@ -980,10 +980,10 @@ public abstract class Pkcs11Library extends Pkcs11Template {
     public void C_SeedRandom(long sessionId, byte[] seed) throws Pkcs11Exception {
         try (Arena arena = Arena.ofConfined()) {
             // Allocate the seed buffer
-            MemorySegment seedBufferMemorySegment = arena.allocateArray(ValueLayout.JAVA_BYTE, seed);
+            MemorySegment seedBufferMemorySegment = arena.allocateFrom(ValueLayout.JAVA_BYTE, seed);
 
             // Invoke the function
-            FunctionDescriptor functionDescriptor = FunctionDescriptor.of(JAVA_INT, JAVA_INT, ValueLayout.ADDRESS.withTargetLayout(MemoryLayout.sequenceLayout(JAVA_BYTE)), JAVA_INT);
+            FunctionDescriptor functionDescriptor = FunctionDescriptor.of(JAVA_INT, JAVA_INT, ValueLayout.ADDRESS, JAVA_INT);
             MethodHandle methodHandle = downCallHandle("C_SeedRandom", functionDescriptor);
             CkResult ckResult = CkResult.valueOf((int) methodHandle.invokeExact((int) sessionId, seedBufferMemorySegment, (int) seedBufferMemorySegment.byteSize()));
             if (ckResult != CkResult.CKR_OK) {
@@ -1005,10 +1005,10 @@ public abstract class Pkcs11Library extends Pkcs11Template {
     public byte[] C_GenerateRandom(long sessionId, int length) throws Pkcs11Exception {
         try (Arena arena = Arena.ofConfined()) {
             // Allocate the random buffer
-            MemorySegment randomBufferMemorySegment = arena.allocateArray(ValueLayout.JAVA_BYTE, length);
+            MemorySegment randomBufferMemorySegment = arena.allocate(ValueLayout.JAVA_BYTE, length);
 
             // Invoke the function
-            FunctionDescriptor functionDescriptor = FunctionDescriptor.of(JAVA_INT, JAVA_INT, ValueLayout.ADDRESS.withTargetLayout(MemoryLayout.sequenceLayout(JAVA_BYTE)), JAVA_INT);
+            FunctionDescriptor functionDescriptor = FunctionDescriptor.of(JAVA_INT, JAVA_INT, ValueLayout.ADDRESS, JAVA_INT);
             MethodHandle methodHandle = downCallHandle("C_GenerateRandom", functionDescriptor);
             CkResult ckResult = CkResult.valueOf((int) methodHandle.invokeExact((int) sessionId, randomBufferMemorySegment, (int) randomBufferMemorySegment.byteSize()));
             if (ckResult != CkResult.CKR_OK) {

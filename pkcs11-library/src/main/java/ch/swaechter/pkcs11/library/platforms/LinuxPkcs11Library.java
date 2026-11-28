@@ -38,7 +38,7 @@ public class LinuxPkcs11Library extends Pkcs11Library {
      */
     @Override
     public MemorySegment allocateLong(Arena arena, long value) {
-        return arena.allocate(JAVA_LONG, value);
+        return arena.allocateFrom(JAVA_LONG, value);
     }
 
     /**
@@ -46,7 +46,7 @@ public class LinuxPkcs11Library extends Pkcs11Library {
      */
     @Override
     public MemorySegment allocateLongArray(Arena arena, int size) {
-        return arena.allocateArray(JAVA_LONG, size);
+        return arena.allocate(JAVA_LONG, size);
     }
 
     /**
@@ -71,7 +71,7 @@ public class LinuxPkcs11Library extends Pkcs11Library {
     @Override
     public long readLong(MemorySegment memorySegment, GroupLayout groupLayout, String name) {
         VarHandle varHandle = groupLayout.varHandle(MemoryLayout.PathElement.groupElement(name));
-        return (long) varHandle.get(memorySegment);
+        return (long) varHandle.get(memorySegment, 0L);
     }
 
     /**
@@ -164,7 +164,7 @@ public class LinuxPkcs11Library extends Pkcs11Library {
     protected GroupLayout buildCkAttributeLayout() {
         return MemoryLayout.structLayout(
             JAVA_LONG.withName("type"),
-            ADDRESS.withTargetLayout(MemoryLayout.sequenceLayout(JAVA_BYTE)).withName("pValue"),
+            ADDRESS.withName("pValue"),
             JAVA_LONG.withName("valueLen")
         ).withName("CK_ATTRIBUTE");
     }
@@ -177,7 +177,7 @@ public class LinuxPkcs11Library extends Pkcs11Library {
         return MemoryLayout.structLayout(
             JAVA_INT.withName("mechanism"),
             MemoryLayout.paddingLayout(4),
-            ADDRESS.withTargetLayout(MemoryLayout.sequenceLayout(JAVA_BYTE)).withName("pParameter"),
+            ADDRESS.withName("pParameter"),
             JAVA_INT.withName("parameterLen"),
             MemoryLayout.paddingLayout(4)
         ).withName("CK_MECHANISM");

@@ -150,7 +150,7 @@ public class Pkcs11Application {
             String issuer = certificate.getIssuerX500Principal().toString();
             Instant fromDate = certificate.getNotBefore().toInstant();
             Instant toDate = certificate.getNotAfter().toInstant();
-            System.out.println(STR."\{subject};\{issuer};\{fromDate};\{toDate}");
+            System.out.printf("%s;%s;%s;%s%n", subject, issuer, fromDate, toDate);
         }
     }
 

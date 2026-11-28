@@ -2,7 +2,7 @@
 
 ## Introduction
 
-This project provides a pure Java based library to access a native PKCS11 library. It requires Java 21+ and is based on
+This project provides a pure Java based library to access a native PKCS11 library. It requires Java 25+ and is based on
 the new Panama/FFI/FFM API. Thus, no JNI is required and the library is platform independent as long a matching memory
 template is provided.
 
