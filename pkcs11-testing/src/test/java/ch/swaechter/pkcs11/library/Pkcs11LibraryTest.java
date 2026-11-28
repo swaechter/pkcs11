@@ -313,14 +313,14 @@ public class Pkcs11LibraryTest {
         String digestHash = Pkcs11Utils.bytesToHex(digestedData);
         assertEquals(expectedDigest, digestHash);
 
-        // Digest a single block via multi-part digest operation
+        // Digest a single block via multipart digest operation
         pkcs11Library.C_DigestInit(sessionId, CkMechanism.CKM_SHA256);
         pkcs11Library.C_DigestUpdate(sessionId, data);
         digestedData = pkcs11Library.C_DigestFinal(sessionId);
         digestHash = Pkcs11Utils.bytesToHex(digestedData);
         assertEquals(expectedDigest, digestHash);
 
-        // Digest multiple blocks via multi-part digest operation
+        // Digest multiple blocks via multipart digest operation
         pkcs11Library.C_DigestInit(sessionId, CkMechanism.CKM_SHA256);
         for (int i = 0; i < 9; i++) {
             byte[] slice = Arrays.copyOfRange(data, i * 2, i * 2 + 2);
