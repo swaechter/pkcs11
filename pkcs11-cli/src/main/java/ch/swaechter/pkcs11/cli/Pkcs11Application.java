@@ -200,6 +200,6 @@ public class Pkcs11Application {
 
     private static void handleVersion() {
         System.out.println("Java PKCS11 library " + Pkcs11Library.getVersion() + " (https://github.com/swaechter/pkcs11)");
-        System.out.println("Copyright (c) 2023 - 2024 Simon Wächter");
+        System.out.println("Copyright (c) 2023 - 2026 Simon Wächter");
     }
 }
